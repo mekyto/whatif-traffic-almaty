@@ -10,6 +10,7 @@ import os
 import sys
 from getpass import getpass
 
+from pydantic import ValidationError
 from sqlalchemy import func, select
 
 from database import models
@@ -30,7 +31,14 @@ def from_env():
         if exists is not None:
             print(f"Admin '{username}' already exists.")
             return
-        create_user(db, UserRegister(username=username, email=email, password=password), role="admin")
+        try:
+            data = UserRegister(username=username, email=email, password=password)
+        except ValidationError as error:
+            # Never print error itself: pydantic would include the password value in the logs.
+            fields = ", ".join(str(e["loc"][0]) for e in error.errors())
+            print(f"Admin NOT created: invalid {fields} (password needs 10+ characters). Server starts anyway.")
+            return
+        create_user(db, data, role="admin")
     print(f"Administrator '{username}' created from environment variables.")
 
 

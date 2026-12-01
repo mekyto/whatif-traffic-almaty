@@ -38,6 +38,7 @@
 
 - Render отдаёт `DATABASE_URL` вида `postgres://...`, а SQLAlchemy с psycopg3 нужно `postgresql+psycopg://...` → добавили замену в `database/session.py`.
 - На Render нет интерактивного терминала для `create_admin` → добавили режим `--from-env` (админ из переменных окружения).
+- Первый деплой упал: `ADMIN_PASSWORD` был короче 10 символов → `ValidationError` → сервер не стартовал, и pydantic напечатал пароль в логи. Фикс: ловим ошибку, пишем только имя поля (без значения), сервер стартует без админа.
 - Порт задаёт хостинг через `$PORT` → `uvicorn --host 0.0.0.0 --port $PORT`.
 - Инструменты: DevTools (Network — смотрим статус и заголовок `Authorization`, Console — ошибки JS), Swagger `/docs`, логи Render.
 - AI (Claude) использовали для подсказок по конфигу деплоя и поиска причин ошибок; весь код проверили и понимаем сами.
