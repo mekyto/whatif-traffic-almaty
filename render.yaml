@@ -1,0 +1,30 @@
+# Render Blueprint: one web service (FastAPI + frontend) + one PostgreSQL database.
+# Render -> New -> Blueprint -> select this repo. Then set ADMIN_* variables in the dashboard.
+services:
+  - type: web
+    name: whatif-traffic
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: ./start_render.sh
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DATABASE_URL
+        fromDatabase:
+          name: whatif-traffic-db
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+
+databases:
+  - name: whatif-traffic-db
+    plan: free
+    databaseName: whatif_traffic

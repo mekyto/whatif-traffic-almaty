@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Учебный прототип для оценки изменений городского движения">
+  <title>WhatIf Traffic — Алматы / Авторизация</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-row">
+      <div>
+        <h1>WhatIf Traffic</h1>
+        <p>Алматы · учебная модель городского движения</p>
+      </div>
+      <span class="version">Версия 3 · JWT + PostgreSQL</span>
+    </div>
+  </header>
+
+  <nav id="project-nav" class="navigation" hidden aria-label="Основная навигация">
+    <div class="container nav-links">
+      <a href="#overview">Главная</a>
+      <a href="#roads">Дороги</a>
+      <a href="#simulation">Симуляция</a>
+      <a href="#history">Сценарии</a>
+      <a href="/docs" target="_blank" rel="noopener noreferrer">Swagger API ↗</a>
+    </div>
+  </nav>
+
+  <section class="container auth-wrap" id="auth-panel">
+    <div class="panel">
+      <h2>Вход в WhatIf Traffic</h2>
+      <p class="description">Для работы с дорогами и сценариями нужна учётная запись. JWT-токен подтверждает вход, сервер проверяет права для каждого запроса.</p>
+      <div id="auth-notice" class="notice" hidden aria-live="polite"></div>
+      <div class="auth-grid">
+        <form id="login-form" autocomplete="on">
+          <h3>Войти</h3>
+          <div class="field"><label for="login-id">Логин или email</label><input id="login-id" autocomplete="username" required></div>
+          <div class="field"><label for="login-password">Пароль</label><input id="login-password" type="password" autocomplete="current-password" required></div>
+          <button class="button button-primary" type="submit">Войти</button>
+        </form>
+        <form id="register-form" autocomplete="on">
+          <h3>Регистрация</h3>
+          <div class="field"><label for="register-username">Логин (латиницей)</label><input id="register-username" minlength="3" maxlength="30" pattern="[A-Za-z][A-Za-z0-9_]*" autocomplete="username" required></div>
+          <div class="field"><label for="register-email">Email</label><input id="register-email" type="email" autocomplete="email" required></div>
+          <div class="field"><label for="register-password">Пароль (минимум 10 символов)</label><input id="register-password" type="password" minlength="10" maxlength="128" autocomplete="new-password" required></div>
+          <button class="button button-light" type="submit">Зарегистрироваться</button>
+        </form>
+      </div>
+      <p class="small-print">Самостоятельная регистрация создаёт только обычного пользователя. Администратор создаётся отдельно в терминале владельца проекта.</p>
+    </div>
+  </section>
+  <div id="user-bar" class="container user-bar" hidden><span id="user-label"></span><button id="logout-button" type="button" class="button button-light">Выйти</button></div>
+  <main class="container" id="project-main" hidden>
+    <section class="panel" id="overview">
+      <h2>1. Исходная ситуация</h2>
+      <p class="description">Мы используем названия реальных центральных улиц Алматы. Потоки автомобилей, скорость и пропускная способность — примерные учебные значения. Сравнивай варианты перекрытия и работы светофора.</p>
+      <div id="notification" class="notice" aria-live="polite" hidden></div>
+      <div class="stats">
+        <div class="stat"><span>Дорог</span><strong id="stat-roads">—</strong></div>
+        <div class="stat"><span>Машин в час</span><strong id="stat-cars">—</strong></div>
+        <div class="stat"><span>Среднее время поездки</span><strong id="stat-time">—</strong></div>
+        <div class="stat"><span>Перегруженных дорог</span><strong id="stat-congested">—</strong></div>
+      </div>
+      <p class="small-print"><strong>Внимание:</strong> это симуляция, не реальные данные 2GIS, камер или городских датчиков. Время суток влияет на расчётную нагрузку; страница обновляет её раз в минуту. Сценарии и изменения сохраняются в PostgreSQL. Каждый обычный пользователь видит только свои сценарии.</p>
+      <p id="demo-updated" class="demo-updated" aria-live="polite">Демо-трафик: загрузка...</p>
+    </section>
+
+    <section class="panel" id="roads">
+      <div class="section-heading">
+        <h2>2. Наши дороги</h2>
+        <button id="refresh-button" class="button button-light" type="button">Обновить данные</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Участок улицы Алматы</th><th>Откуда → куда</th><th>Полосы</th><th>Пропускная способность</th><th>Сейчас, авто/час*</th><th>Загрузка*</th><th id="admin-col" hidden>Админ</th></tr>
+          </thead>
+          <tbody id="roads-body"><tr><td colspan="7">Загрузка данных…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="small-print">* Смоделированная нагрузка, а не измерения. Базовые данные меняются по времени Алматы. Для проекта на первом этапе реальные только названия улиц и перекрёстков; схема дорог и все числовые параметры упрощены.</p>
+    </section>
+
+    <section class="panel" id="simulation">
+      <h2>3. Попробовать сценарий</h2>
+      <p class="description">Выбери, что изменится на дороге. Нажми «Рассчитать» — сервер создаст сценарий и вернёт новые показатели.</p>
+      <form id="scenario-form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="scenario-type">Что изменить?</label>
+            <select id="scenario-type" required>
+              <option value="closure">Перекрыть дорогу</option>
+              <option value="bus_lane">Добавить полосу для автобусов</option>
+              <option value="traffic_light">Изменить зелёный свет</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="road-select">Какую дорогу?</label>
+            <select id="road-select" required></select>
+          </div>
+          <div class="field" id="green-field" hidden>
+            <label for="green-ratio">Доля зелёного света</label>
+            <select id="green-ratio">
+              <option value="0.7">70%</option>
+              <option value="0.8" selected>80%</option>
+              <option value="0.9">90%</option>
+              <option value="0.5">50%</option>
+              <option value="0.4">40%</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="scenario-name">Название (по желанию)</label>
+            <input id="scenario-name" maxlength="80" placeholder="Можно оставить пустым">
+          </div>
+        </div>
+        <p id="scenario-hint" class="small-print">Закрытая дорога будет исключена из маршрутов, и машины поедут по другим улицам.</p>
+        <button id="calculate-button" type="submit" class="button button-primary">Рассчитать</button>
+      </form>
+
+      <div id="result" class="result" hidden aria-live="polite">
+        <h3>Результат: <span id="result-title"></span></h3>
+        <div class="result-grid">
+          <div class="result-metric"><span>Среднее время до</span><strong id="result-before">—</strong></div>
+          <div class="result-metric"><span>Среднее время после</span><strong id="result-after">—</strong></div>
+          <div class="result-metric"><span>Изменение</span><strong id="result-delta">—</strong></div>
+          <div class="result-metric"><span>Не смогли доехать</span><strong id="result-unserved">—</strong></div>
+        </div>
+        <p id="result-comment" class="description"></p>
+        <p id="capacity-change" class="small-print"></p>
+        <h4>Как изменился поток на дорогах</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Дорога</th><th>До</th><th>После</th><th>Разница</th></tr></thead>
+            <tbody id="changes-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="history">
+      <div class="section-heading">
+        <h2>4. Созданные сценарии</h2>
+        <button id="compare-button" type="button" class="button button-light" disabled>Сравнить все</button>
+      </div>
+      <p class="description">Можно просматривать результаты ещё раз и удалять ненужные сценарии. Список хранится в PostgreSQL. Пользователь видит только свои сценарии, администратор — все.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Название</th><th>Тип</th><th>Действия</th></tr></thead>
+          <tbody id="scenarios-body"><tr><td colspan="4">Загрузка…</td></tr></tbody>
+        </table>
+      </div>
+      <div id="comparison" class="comparison" hidden>
+        <h3>Сравнение вариантов</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Вариант</th><th>Время поездки</th><th>Перегружено</th><th>Не доехали</th></tr></thead>
+            <tbody id="comparison-body"></tbody>
+          </table>
+        </div>
+        <p id="best-option" class="description"></p>
+      </div>
+    </section>
+
+  </main>
+  <footer class="container footer">WhatIf Traffic · Assignment 7 · Версия 3</footer>
+</body>
+</html>
