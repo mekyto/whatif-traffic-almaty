@@ -2,8 +2,8 @@
 
 ## 🌐 Deployed app
 
-**Live:** https://YOUR-APP.onrender.com  ← вставить ссылку после деплоя
-**Swagger:** https://YOUR-APP.onrender.com/docs
+**Live:** https://whatif-traffic.onrender.com
+**Swagger:** https://whatif-traffic.onrender.com/docs
 
 ## Assignment 8 — что сделано
 
