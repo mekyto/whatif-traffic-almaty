@@ -1,0 +1,22 @@
+.......................................                                  [100%]
+=============================== warnings summary ===============================
+tests/test_auth.py::test_upgrade_v2_database_preserves_old_scenarios
+tests/test_database.py::test_alembic_migration_creates_schema_on_empty_database
+  /usr/lib/python3.13/contextlib.py:148: SAWarning: Skipped unsupported reflection of expression-based index uq_scenarios_name_lower
+    next(self.gen)
+
+tests/test_auth.py::test_upgrade_v2_database_preserves_old_scenarios
+tests/test_database.py::test_alembic_migration_creates_schema_on_empty_database
+  /usr/lib/python3.13/contextlib.py:148: SAWarning: Skipped unsupported reflection of expression-based index uq_roads_name_lower
+    next(self.gen)
+
+tests/test_database.py::test_alembic_migration_creates_schema_on_empty_database
+  /usr/lib/python3.13/contextlib.py:148: SAWarning: Skipped unsupported reflection of expression-based index uq_users_email_lower
+    next(self.gen)
+
+tests/test_database.py::test_alembic_migration_creates_schema_on_empty_database
+  /usr/lib/python3.13/contextlib.py:148: SAWarning: Skipped unsupported reflection of expression-based index uq_users_username_lower
+    next(self.gen)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+39 passed, 6 warnings in 6.01s

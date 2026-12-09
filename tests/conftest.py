@@ -17,6 +17,7 @@ from scripts.seed import seed
 
 @pytest.fixture
 def db_setup(tmp_path, monkeypatch):
+    monkeypatch.setenv("DGIS_API_KEY", "")
     monkeypatch.setenv("JWT_SECRET_KEY", "TEST_ONLY_SECRET_DO_NOT_USE_IN_REAL_PROJECT_" + "x" * 40)
     url = f"sqlite:///{tmp_path / 'tests.sqlite3'}"
     engine = create_engine(url, connect_args={"check_same_thread": False})

@@ -1,12 +1,12 @@
 """Database sessions. PostgreSQL URL is read from .env / environment variables.
 
-No hidden SQLite fallback in the actual app: the database is required by assignment 6.
+PostgreSQL is required for production. An explicit local-only demo uses a separate SQLite database.
 """
 import os
 from functools import lru_cache
 
 from dotenv import load_dotenv
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
 
 load_dotenv()
@@ -30,7 +30,14 @@ def database_url() -> str:
 @lru_cache(maxsize=1)
 def get_engine():
     url = database_url()
-    return create_engine(url, pool_pre_ping=True)
+    engine = create_engine(url, pool_pre_ping=True)
+    if engine.dialect.name == "sqlite":
+        @event.listens_for(engine, "connect")
+        def enable_foreign_keys(connection, _):
+            cursor = connection.cursor()
+            cursor.execute("PRAGMA foreign_keys=ON")
+            cursor.close()
+    return engine
 
 
 @lru_cache(maxsize=1)

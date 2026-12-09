@@ -15,7 +15,10 @@ def test_health_and_documentation(client):
     assert home.status_code == 200
     assert "text/html" in home.headers["content-type"]
     assert "WhatIf Traffic" in home.text
-    assert "Версия 3" in home.text
+    assert "Version 5" in home.text
+    assert '<html lang="en">' in home.text
+    assert "Run simulation" in home.text
+    assert "Access your workspace" in home.text
     assert client.get("/static/style.css").status_code == 200
     assert client.get("/static/app.js").status_code == 200
     assert client.get("/health").json()["status"] == "ok"
@@ -200,7 +203,7 @@ def test_frontend_contains_working_api_integration(client):
     js = client.get("/static/app.js").text
     assert 'api("/roads")' in js
     assert 'api("/scenarios")' in js
-    assert 'api("/traffic/live")' in js
+    assert '/traffic/live?demo_live=' in js
     assert 'method: "POST"' in js
     assert 'method: "DELETE"' in js
     assert 'scenario_ids=' in js
@@ -255,3 +258,10 @@ def test_synthetic_demand_varies_by_hour_but_not_within_minute(client):
     night_demands = synthetic_demands(demands, night)
     assert sum(d.vehicles for d in morning_demands.values()) > sum(d.vehicles for d in night_demands.values())
     assert morning_demands == synthetic_demands(demands, same_minute)
+
+
+def test_fixed_snapshot_matches_baseline(client):
+    fixed = client.get("/traffic/live?demo_live=false").json()
+    assert fixed["is_real_time_data"] is False
+    assert fixed["baseline"] == client.get("/analysis/baseline").json()
+    assert fixed["baseline"] == client.get("/traffic/live?demo_live=false").json()["baseline"]

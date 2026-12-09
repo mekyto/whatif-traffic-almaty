@@ -4,6 +4,8 @@ from datetime import datetime
 from math import sin
 from zoneinfo import ZoneInfo
 
+from services.dgis_traffic import live_multiplier
+
 ALMATY = ZoneInfo("Asia/Almaty")
 
 
@@ -29,15 +31,17 @@ def demand_multiplier(now: datetime) -> float:
     return factor
 
 
-def synthetic_demands(demands: dict, now: datetime | None = None) -> dict:
+def synthetic_demands(demands: dict, now: datetime | None = None, multiplier: float | None = None) -> dict:
     """Provide per-minute (stable within minute) synthetic traffic levels.
 
     No random dependency means baseline and scenario results are comparable
     if requested within the same minute. It is not live city traffic data.
     """
+    if now is None and multiplier is None:
+        multiplier = live_multiplier()
     now = now or local_now()
     minute_bucket = int(now.timestamp() // 60)
-    base = demand_multiplier(now)
+    base = multiplier or demand_multiplier(now)
     result = {}
     for demand_id, demand in demands.items():
         fluctuation = 1.0 + 0.065 * sin(minute_bucket * 0.89 + demand_id * 1.37)

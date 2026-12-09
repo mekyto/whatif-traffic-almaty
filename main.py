@@ -15,11 +15,11 @@ BASE_DIR = Path(__file__).resolve().parent
 
 app = FastAPI(
     title="WhatIf Traffic API — Almaty",
-    version="3.0.0",
+    version="5.0.0",
     description=(
-        "Assignment 7: JWT authentication and role-based authorization on top of PostgreSQL. "
+        "Midterm edition: JWT authentication and role-based authorization on top of PostgreSQL. "
         "Roads, demands and scenarios remain saved after a server restart. "
-        "Traffic figures are synthetic; this is not a city sensor feed."
+        "Live mode uses 2GIS Routing API congestion when DGIS_API_KEY is set; otherwise traffic is synthetic."
     ),
 )
 # CORS: only needed if the frontend is hosted on another domain. Set ALLOWED_ORIGINS="https://a.com,https://b.com".

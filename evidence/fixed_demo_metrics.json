@@ -1,0 +1,56 @@
+[
+  {
+    "type": "closure",
+    "road_id": 4,
+    "before": {
+      "total_demand": 4330,
+      "served_vehicles": 4330,
+      "unserved_vehicles": 0,
+      "congested_roads": 2,
+      "average_trip_minutes": 8.27
+    },
+    "after": {
+      "total_demand": 4330,
+      "served_vehicles": 4330,
+      "unserved_vehicles": 0,
+      "congested_roads": 6,
+      "average_trip_minutes": 10.58
+    }
+  },
+  {
+    "type": "bus_lane",
+    "road_id": 4,
+    "before": {
+      "total_demand": 4330,
+      "served_vehicles": 4330,
+      "unserved_vehicles": 0,
+      "congested_roads": 2,
+      "average_trip_minutes": 8.27
+    },
+    "after": {
+      "total_demand": 4330,
+      "served_vehicles": 4330,
+      "unserved_vehicles": 0,
+      "congested_roads": 4,
+      "average_trip_minutes": 8.69
+    }
+  },
+  {
+    "type": "traffic_light",
+    "road_id": 4,
+    "before": {
+      "total_demand": 4330,
+      "served_vehicles": 4330,
+      "unserved_vehicles": 0,
+      "congested_roads": 2,
+      "average_trip_minutes": 8.27
+    },
+    "after": {
+      "total_demand": 4330,
+      "served_vehicles": 4330,
+      "unserved_vehicles": 0,
+      "congested_roads": 1,
+      "average_trip_minutes": 8.13
+    }
+  }
+]

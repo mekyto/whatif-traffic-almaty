@@ -1,3 +1,5 @@
+> **Midterm V5:** start with [START_HERE_FINAL_RU.md](START_HERE_FINAL_RU.md). Defense script: [DEFENSE_FINAL_RU.md](DEFENSE_FINAL_RU.md). The original V4 documentation below is retained for assignment history.
+
 # WhatIf Traffic — Almaty / Assignment 8 (Full-stack + Deploy)
 
 ## 🌐 Deployed app
@@ -129,3 +131,11 @@ Pytest uses **temporary SQLite** files with FK constraints (does NOT modify your
 Optional: for a team member who uses Docker rather than Postgres.app, run `./start_docker.sh` with Docker Desktop. The Docker database binds to local port **5434** to avoid colliding with Postgres.app on **5433**. Docker credentials in compose.yaml are for local demonstration ONLY, and must be changed for deployment.
 
 See `ASSIGNMENT_7_CHECKLIST_RU.md` and `DEFENSE_V3_RU.md` for your teacher's checklist and demonstration plan.
+
+## Live traffic from 2GIS
+
+1. Create a key at https://platform.2gis.ru with **Routing API** enabled.
+2. Add `DGIS_API_KEY=<key>` to `.env`.
+3. In the UI choose **Dynamic** mode (or call `/traffic/live?demo_live=true`).
+
+For each of the 12 road segments the backend requests a car route between its intersections with `traffic_mode=jam`, compares the travel time with free-flow time (`length / speed_kmh`) and uses the median congestion ratio (clamped to 0.5–2.0) as the demand multiplier. Responses are cached for 120 s. The response then has `data_source="2gis_routing_api_jam"`, `is_real_time_data=true` and per-road `road_conditions`. Without a key, or if 2GIS fails, the synthetic rush-hour curve is used.
